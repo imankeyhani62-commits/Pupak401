@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173b32">
+<title>پوپک ۴۰۱ | مدیریت پیمانکاری</title>
+<style>
+:root{--green:#173b32;--green2:#2e6756;--bg:#f2f5f3;--border:#dce4df;--muted:#68766f;--navy:#243b53;--blue:#2876b8;--red:#b8443d;--yellow:#c99724}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:#202923;padding-bottom:82px}
+button,input,select,textarea{font-family:inherit}
+button{cursor:pointer}
+.app-header{color:#fff;background:linear-gradient(110deg,rgba(18,54,44,.96),rgba(31,82,66,.86)),linear-gradient(135deg,#7b8f83,#263e34);padding:17px 4%;display:flex;align-items:center;gap:12px;position:relative;overflow:hidden;min-height:92px}
+.app-header:after{content:"";position:absolute;left:-30px;bottom:-60px;width:230px;height:150px;border:1px solid #ffffff25;border-radius:50%;box-shadow:0 0 0 18px #ffffff08,0 0 0 38px #ffffff06}
+.logo{width:49px;height:49px;border:2px solid #fff;border-radius:8px;display:grid;place-items:center;font-size:30px;font-weight:bold;flex-shrink:0;z-index:1}
+.brand{z-index:1}.brand h1{font-size:21px;margin:0 0 6px}.brand p{font-size:12px;margin:0;color:#dce8e1}
+main{max-width:1100px;width:94%;margin:20px auto}
+.screen{display:none}.screen.active{display:block}
+.page-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:17px}
+.page-heading h2{font-size:23px;margin:5px 0}.muted{font-size:12px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-bottom:17px}
+.summary-card{border-radius:12px;color:white;padding:16px;min-height:105px;box-shadow:0 3px 10px #142b2010}
+.summary-card span{display:block;font-size:12px;margin-bottom:14px;opacity:.95}.summary-card strong{font-size:18px}
+.cash{background:#24764f}.active-projects{background:#2876b8}.debts{background:#b8443d}.claims{background:#c99724}
+.panel{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 2px 7px #173b3206}
+.panel-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
+h3{font-size:16px;margin:0}.section-bar{background:var(--navy);color:white;padding:12px 14px;border-radius:8px;margin:-1px -1px 14px;font-size:14px;font-weight:bold}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+label{display:flex;flex-direction:column;gap:7px;font-size:13px}
+input,select,textarea{width:100%;min-height:42px;padding:10px;border:1px solid #cbd6d0;border-radius:7px;font-size:14px;background:white;color:#202923}
+textarea{resize:vertical}
+button.primary,.primary{border:0;border-radius:7px;background:var(--green);color:white;padding:11px 16px;font-size:13px}
+button.primary:hover{background:var(--green2)}
+button.secondary{border:1px solid #cbd6d0;background:#fff;color:var(--green);border-radius:7px;padding:9px 12px;font-size:12px}
+button.danger{background:#8a302b;color:#fff;border:0;border-radius:6px;padding:7px 10px;font-size:12px}
+.form-actions{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+.message{font-size:13px;color:var(--green2);min-height:18px;margin:12px 0 0}.error{color:#a12d27}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:11px 9px;text-align:right;border-bottom:1px solid #e7ece9;font-size:12px;white-space:nowrap}th{background:#f7f9f8}
+.status{display:inline-block;padding:5px 8px;border-radius:5px;background:#e4f2e8;color:#23613c}.status.paused{background:#fff1d6;color:#7a5815}.status.completed{background:#e8edf4;color:#3b536e}
+.empty{text-align:center;color:var(--muted);padding:22px}
+.project-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #edf0ee}.project-row:last-child{border-bottom:0}
+.project-thumb{width:58px;height:52px;flex-shrink:0;border-radius:8px;background:linear-gradient(145deg,#c9d9cf,#789487);display:grid;place-items:center;color:#fff;font-size:23px}
+.project-info{min-width:0;flex:1}.project-info strong{display:block;font-size:13px;margin-bottom:6px}.project-info small{color:var(--muted);font-size:11px}
+.project-row .status{font-size:10px}
+.activity-list{padding-right:22px;font-size:12px;margin-bottom:0}.activity-list li{margin-bottom:10px;line-height:1.8}
+.notice{background:#fff8e7;border-right:4px solid #c49a38;border-radius:6px;padding:12px;font-size:12px;line-height:2;margin-bottom:15px}
+.quick-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:16px}
+.quick-link{border:1px solid var(--border);background:#fff;border-radius:9px;padding:13px 8px;text-align:center;color:var(--green);font-size:12px}
+.quick-link span{display:block;font-size:20px;margin-bottom:7px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#fff;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding:7px max(3px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom));box-shadow:0 -3px 14px #142b200b}
+.nav-btn{border:0;background:transparent;color:#65736b;font-size:10px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.nav-btn .ico{font-size:19px;line-height:1.1}.nav-btn.active{color:var(--green);font-weight:bold}.nav-btn.active .ico{transform:translateY(-1px)}
+.inline-note{font-size:11px;color:var(--muted);line-height:1.9}
+.report-actions{display:flex;gap:8px;flex-wrap:wrap}
+.setting-row{padding:13px 0;border-bottom:1px solid #edf0ee;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:12px 0 20px}
+@media(min-width:760px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.summary-card{min-height:112px}.summary-card strong{font-size:19px}.quick-links{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){main{width:93%;margin:16px auto}.form-grid{grid-template-columns:1fr}.panel{padding:13px}.page-heading h2{font-size:21px}.summary-card{padding:13px;min-height:100px}.summary-card strong{font-size:16px}.project-row{gap:8px}.project-thumb{width:48px;height:48px}.project-row .status{padding:4px 5px}}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <div class="logo" aria-label="نشان پوپک">پ</div>
+  <div class="brand"><h1>پوپک ۴۰۱</h1><p>سامانه مدیریت پیمانکاری ساختمان</p></div>
+</header>
+
+<main>
+<section class="screen active" id="screen-dashboard">
+  <div class="page-heading"><div><div class="muted">پنل مدیریت</div><h2>داشبورد</h2></div><span class="muted">نسخه آزمایشی</span></div>
+  <div class="cards">
+    <article class="summary-card cash"><span>موجودی صندوق</span><strong id="cashValue">۰ ریال</strong></article>
+    <article class="summary-card active-projects"><span>پروژه‌های فعال</span><strong id="activeCount">۰</strong></article>
+    <article class="summary-card debts"><span>بدهی‌ها</span><strong id="debtsValue">۰ ریال</strong></article>
+    <article class="summary-card claims"><span>مطالبات</span><strong id="claimsValue">۰ ریال</strong></article>
+  </div>
+  <section class="panel">
+    <div class="panel-heading"><h3>پروژه‌ها</h3><button class="secondary" data-go="projects">مشاهده همه</button></div>
+    <div id="dashboardProjects"></div>
+  </section>
+  <section class="panel">
+    <div class="section-bar">عملیات اخیر</div>
+    <ul id="dashboardActivity" class="activity-list"><li>سامانه آماده استفاده آزمایشی است.</li></ul>
+  </section>
+  <div class="quick-links">
+    <button class="quick-link" data-go="projects"><span>🏗️</span>ثبت پروژه</button>
+    <button class="quick-link" data-go="operations"><span>🧾</span>ثبت عملیات</button>
+    <button class="quick-link" data-go="reports"><span>📊</span>گزارش‌ها</button>
+  </div>
+</section>
+
+<section class="screen" id="screen-projects">
+  <div class="page-heading"><div><div class="muted">مدیریت اطلاعات</div><h2>پروژه‌ها</h2></div></div>
+  <section class="panel">
+    <div class="panel-heading"><div><h3>ثبت پروژه جدید</h3><div class="muted">مشخصات پروژه را وارد کنید.</div></div></div>
+    <form id="projectForm" class="form-grid">
+      <label>کد پروژه<input id="code" required maxlength="40" placeholder="مثلاً P-001"></label>
+      <label>نام پروژه<input id="name" required maxlength="120" placeholder="نام پروژه"></label>
+      <label>شهر / محل اجرا<input id="location" required maxlength="120" placeholder="مثلاً میناب"></label>
+      <label>وضعیت پروژه<select id="status"><option value="active">فعال</option><option value="paused">متوقف</option><option value="completed">تکمیل‌شده</option></select></label>
+      <div class="form-actions"><button class="primary" type="submit">ثبت پروژه</button><button class="secondary" type="reset">پاک کردن فرم</button></div>
+    </form>
+    <p id="message" class="message" role="status"></p>
+  </section>
+  <section class="panel">
+    <div class="panel-heading"><h3>فهرست پروژه‌ها</h3><span class="muted" id="projectTotal">۰ پروژه</span></div>
+    <div class="table-wrap"><table><thead><tr><th>کد پروژه</th><th>نام پروژه</th><th>محل اجرا</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="projectList"></tbody></table></div>
+  </section>
+</section>
+
+<section class="screen" id="screen-operations">
+  <div class="page-heading"><div><div class="muted">ثبت رویدادها</div><h2>عملیات</h2></div></div>
+  <section class="panel">
+    <h3 style="margin-bottom:14px">ثبت عملیات روزانه</h3>
+    <form id="operationForm" class="form-grid">
+      <label>پروژه<select id="operationProject" required><option value="">ابتدا پروژه را انتخاب کنید</option></select></label>
+      <label>نوع عملیات<select id="operationType"><option>هزینه</option><option>درآمد</option><option>کارکرد نیرو</option><option>خرید مصالح</option><option>دریافت از کارفرما</option><option>پرداخت به نیرو</option><option>یادداشت</option></select></label>
+      <label>مبلغ (ریال)<input id="operationAmount" inputmode="numeric" placeholder="مثلاً ۱۵۰۰۰۰۰۰"></label>
+      <label>تاریخ ثبت<input id="operationDate" type="date"></label>
+      <label style="grid-column:1/-1">شرح عملیات<textarea id="operationDescription" rows="2" required placeholder="شرح کوتاه عملیات"></textarea></label>
+      <div class="form-actions"><button class="primary" type="submit">ثبت عملیات</button></div>
+    </form>
+    <p id="operationMessage" class="message" role="status"></p>
+    <p class="inline-note">تاریخ به‌صورت پیش‌فرض پر نمی‌شود؛ تاریخ موردنظر را خودتان وارد کنید. این بخش در حال حاضر ثبت پایه عملیات را انجام می‌دهد و هنوز جایگزین سیستم حسابداری کامل نیست.</p>
+  </section>
+  <section class="panel"><h3 style="margin-bottom:14px">فهرست عملیات ثبت‌شده</h3><div class="table-wrap"><table><thead><tr><th>پروژه</th><th>نوع</th><th>شرح</th><th>تاریخ</th><th>مبلغ (ریال)</th></tr></thead><tbody id="operationList"></tbody></table></div></section>
+</section>
+
+<section class="screen" id="screen-reports">
+  <div class="page-heading"><div><div class="muted">خروجی اطلاعات</div><h2>گزارش‌ها</h2></div></div>
+  <section class="panel">
+    <h3 style="margin-bottom:12px">گزارش پروژه‌ها</h3>
+    <p class="inline-note">فهرست پروژه‌های ثبت‌شده را می‌توانید به‌صورت فایل CSV سازگار با Excel دریافت کنید.</p>
+    <div class="report-actions"><button class="primary" id="exportProjects">دریافت Excel / CSV پروژه‌ها</button><button class="secondary" id="printPage">چاپ / ذخیره PDF</button></div>
+  </section>
+  <section class="panel">
+    <h3 style="margin-bottom:12px">گزارش عملیات</h3>
+    <div class="report-actions"><button class="primary" id="exportOperations">دریافت Excel / CSV عملیات</button></div>
+    <p class="inline-note">خروجی PDF مستقل و گزارش‌های مالی تفصیلی در مرحله توسعه بعدی تکمیل می‌شوند.</p>
+  </section>
+</section>
+
+<section class="screen" id="screen-settings">
+  <div class="page-heading"><div><div class="muted">تنظیمات سامانه</div><h2>تنظیمات</h2></div></div>
+  <section class="panel">
+    <h3 style="margin-bottom:8px">اطلاعات و پشتیبان‌گیری</h3>
+    <div class="setting-row"><span>تعداد پروژه‌های ذخیره‌شده</span><strong id="settingsProjectCount">۰</strong></div>
+    <div class="setting-row"><span>تعداد عملیات ذخیره‌شده</span><strong id="settingsOperationCount">۰</strong></div>
+    <div class="setting-row"><span>محل ذخیره فعلی</span><span>مرورگر همین دستگاه</span></div>
+    <div class="report-actions" style="margin-top:14px"><button class="primary" id="backupButton">تهیه نسخه پشتیبان</button><label class="secondary" style="display:inline-flex;justify-content:center;cursor:pointer">بازیابی نسخه پشتیبان<input id="restoreInput" type="file" accept=".json,application/json" hidden></label></div>
+    <p id="settingsMessage" class="message" role="status"></p>
+  </section>
+  <div class="notice">این نسخه هنوز به پایگاه داده ابری، حساب کاربری چندنفره یا همگام‌سازی بین دستگاه‌ها متصل نیست. داده‌های مرورگر را پاک نکنید مگر اینکه نسخه پشتیبان داشته باشید.</div>
+</section>
+
+<footer>پوپک ۴۰۱ | مدیریت پروژه‌های پیمانکاری</footer>
+</main>
+
+<nav class="bottom-nav" aria-label="منوی اصلی">
+  <button class="nav-btn active" data-screen="dashboard"><span class="ico">⌂</span><span>داشبورد</span></button>
+  <button class="nav-btn" data-screen="projects"><span class="ico">🏗</span><span>پروژه‌ها</span></button>
+  <button class="nav-btn" data-screen="operations"><span class="ico">🧾</span><span>عملیات</span></button>
+  <button class="nav-btn" data-screen="reports"><span class="ico">▤</span><span>گزارش‌ها</span></button>
+  <button class="nav-btn" data-screen="settings"><span class="ico">⚙</span><span>تنظیمات</span></button>
+</nav>
+
+<script>
+(() => {
+"use strict";
+const PROJECT_KEY = "pupak401_projects_v1"; // کلید قبلی حفظ شده است
+const OPERATIONS_KEY = "pupak401_operations_v1";
+const $ = id => document.getElementById(id);
+const labels = {active:"فعال", paused:"متوقف", completed:"تکمیل‌شده"};
+function readArray(key){try{const x=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(x)?x:[]}catch{return []}}
+function saveArray(key,data){try{localStorage.setItem(key,JSON.stringify(data));return true}catch{return false}}
+function fa(n){return new Intl.NumberFormat("fa-IR").format(Number(n)||0)}
+function money(n){return fa(n)+" ریال"}
+function showMessage(id,text,error=false){const el=$(id);el.textContent=text;el.classList.toggle("error",error)}
+function safeDate(value){return value||"—"}
+function getProjectName(code){const p=readArray(PROJECT_KEY).find(x=>x.code===code);return p?p.name+" ("+p.code+")":code||"—"}
+function navigate(screen){
+ document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("active",x.id==="screen-"+screen));
+ document.querySelectorAll(".nav-btn").forEach(x=>x.classList.toggle("active",x.dataset.screen===screen));
+ window.scrollTo({top:0,behavior:"smooth"});
+ if(screen==="projects") renderProjects();
+ if(screen==="operations") renderOperations();
+}
+document.querySelectorAll("[data-screen]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.screen)));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.go)));
+function addActivity(text){
+ const key="pupak401_recent_activity_v1";let arr=readArray(key);arr.unshift({text,at:new Date().toISOString()});arr=arr.slice(0,20);saveArray(key,arr);renderActivity();
+}
+function renderActivity(){
+ const arr=readArray("pupak401_recent_activity_v1");
+ ["dashboardActivity"].forEach(id=>{const ul=$(id);ul.replaceChildren();if(!arr.length){const li=document.createElement("li");li.textContent="هنوز عملیاتی ثبت نشده است.";ul.appendChild(li);return}
+ arr.slice(0,8).forEach(a=>{const li=document.createElement("li");li.textContent=a.text;ul.appendChild(li)})});
+}
+function renderProjects(){
+ const projects=readArray(PROJECT_KEY),tbody=$("projectList"),dash=$("dashboardProjects");
+ tbody.replaceChildren();dash.replaceChildren();
+ $("projectTotal").textContent=fa(projects.length)+" پروژه";
+ $("activeCount").textContent=fa(projects.filter(p=>p.status==="active").length);
+ if(!projects.length){
+  const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.className="empty";td.textContent="هنوز پروژه‌ای ثبت نشده است.";tr.appendChild(td);tbody.appendChild(tr);
+  const p=document.createElement("div");p.className="empty";p.textContent="برای شروع، اولین پروژه را ثبت کنید.";dash.appendChild(p);
+ }else{
+  projects.forEach(project=>{
+   const tr=document.createElement("tr");
+   [project.code,project.name,project.location].forEach(v=>{const td=document.createElement("td");td.textContent=v||"—";tr.appendChild(td)});
+   const sc=document.createElement("td"),badge=document.createElement("span");badge.className="status "+(project.status==="active"?"":project.status);badge.textContent=labels[project.status]||"نامشخص";sc.appendChild(badge);tr.appendChild(sc);
+   const ac=document.createElement("td"),del=document.createElement("button");del.type="button";del.className="danger";del.textContent="حذف";
+   del.addEventListener("click",()=>{if(!confirm("پروژه "+project.code+" حذف شود؟"))return;const updated=readArray(PROJECT_KEY).filter(p=>p.id!==project.id);if(saveArray(PROJECT_KEY,updated)){addActivity("پروژه "+project.code+" حذف شد.");renderAll();showMessage("message","پروژه حذف شد.")}else showMessage("message","حذف پروژه ذخیره نشد.",true)});
+   ac.appendChild(del);tr.appendChild(ac);tbody.appendChild(tr);
+   const row=document.createElement("div");row.className="project-row";
+   const thumb=document.createElement("div");thumb.className="project-thumb";thumb.textContent="⌂";
+   const info=document.createElement("div");info.className="project-info";
+   const name=document.createElement("strong");name.textContent=project.name;
+   const detail=document.createElement("small");detail.textContent="کد: "+project.code+" | محل اجرا: "+project.location;
+   info.append(name,detail);const st=document.createElement("span");st.className="status "+(project.status==="active"?"":project.status);st.textContent=labels[project.status]||"نامشخص";row.append(thumb,info,st);dash.appendChild(row);
+  });
+ }
+ const select=$("operationProject"),old=select.value;select.replaceChildren();const first=document.createElement("option");first.value="";first.textContent=projects.length?"انتخاب پروژه":"ابتدا پروژه ثبت کنید";select.appendChild(first);
+ projects.forEach(p=>{const o=document.createElement("option");o.value=p.code;o.textContent=p.code+" — "+p.name+" — "+p.location;select.appendChild(o)});if(projects.some(p=>p.code===old))select.value=old;
+ $("settingsProjectCount").textContent=fa(projects.length);
+}
+function renderOperations(){
+ const rows=readArray(OPERATIONS_KEY),tbody=$("operationList");tbody.replaceChildren();
+ if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.className="empty";td.textContent="هنوز عملیاتی ثبت نشده است.";tr.appendChild(td);tbody.appendChild(tr)}
+ rows.slice().reverse().forEach(o=>{const tr=document.createElement("tr");[getProjectName(o.projectCode),o.type,o.description,safeDate(o.date),money(o.amount)].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td)});tbody.appendChild(tr)});
+ $("settingsOperationCount").textContent=fa(rows.length);
+}
+function renderAll(){renderProjects();renderOperations();renderActivity()}
+$("projectForm").addEventListener("submit",event=>{
+ event.preventDefault();const code=$("code").value.trim(),name=$("name").value.trim(),location=$("location").value.trim(),status=$("status").value;
+ if(!code||!name||!location){showMessage("message","تمام مشخصات پروژه را وارد کنید.",true);return}
+ const projects=readArray(PROJECT_KEY);if(projects.some(p=>String(p.code).toLowerCase()===code.toLowerCase())){showMessage("message","این کد پروژه قبلاً ثبت شده است.",true);return}
+ const project={id:Date.now().toString()+Math.random().toString(16).slice(2),code,name,location,status};
+ if(!saveArray(PROJECT_KEY,[...projects,project])){showMessage("message","ذخیره اطلاعات در مرورگر ناموفق بود.",true);return}
+ $("projectForm").reset();showMessage("message","پروژه با موفقیت ثبت شد.");addActivity("پروژه "+code+" در "+location+" ثبت شد.");renderAll();
+});
+$("operationForm").addEventListener("submit",event=>{
+ event.preventDefault();const projectCode=$("operationProject").value,description=$("operationDescription").value.trim();
+ if(!projectCode){showMessage("operationMessage","ابتدا یک پروژه انتخاب کنید.",true);return}
+ if(!description){showMessage("operationMessage","شرح عملیات را وارد کنید.",true);return}
+ const raw=$("operationAmount").value.trim().replace(/[٬,\s۰-۹]/g,c=>({"٬":"","٬":"","۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9",",":""," ":""}[c]??c));
+ const amount=raw===""?0:Number(raw);if(!Number.isFinite(amount)||amount<0){showMessage("operationMessage","مبلغ واردشده معتبر نیست.",true);return}
+ const item={id:Date.now().toString(),projectCode,type:$("operationType").value,amount,description,date:$("operationDate").value};
+ const arr=readArray(OPERATIONS_KEY);if(!saveArray(OPERATIONS_KEY,[...arr,item])){showMessage("operationMessage","ذخیره عملیات ناموفق بود.",true);return}
+ $("operationForm").reset();showMessage("operationMessage","عملیات ثبت شد.");addActivity("عملیات «"+item.type+"» برای پروژه "+projectCode+" ثبت شد.");renderAll();
+});
+function downloadCSV(filename,headers,rows){
+ const esc=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+ const csv="\uFEFF"+[headers,...rows].map(r=>r.map(esc).join(",")).join("\r\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+$("exportProjects").addEventListener("click",()=>{const ps=readArray(PROJECT_KEY);downloadCSV("pupak401-projects.csv",["کد پروژه","نام پروژه","محل اجرا","وضعیت"],ps.map(p=>[p.code,p.name,p.location,labels[p.status]||p.status]));});
+$("exportOperations").addEventListener("click",()=>{const os=readArray(OPERATIONS_KEY);downloadCSV("pupak401-operations.csv",["کد پروژه","نام پروژه","نوع عملیات","شرح","تاریخ","مبلغ ریال"],os.map(o=>[o.projectCode,getProjectName(o.projectCode),o.type,o.description,o.date,o.amount]));});
+$("printPage").addEventListener("click",()=>window.print());
+$("backupButton").addEventListener("click",()=>{
+ const backup={app:"Pupak 401",version:1,createdAt:new Date().toISOString(),projects:readArray(PROJECT_KEY),operations:readArray(OPERATIONS_KEY),activities:readArray("pupak401_recent_activity_v1")};
+ const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="pupak401-backup.json";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);showMessage("settingsMessage","فایل نسخه پشتیبان آماده شد.");
+});
+$("restoreInput").addEventListener("change",async event=>{
+ const file=event.target.files&&event.target.files[0];if(!file)return;
+ try{
+  const data=JSON.parse(await file.text());
+  if(!data||!Array.isArray(data.projects)||!Array.isArray(data.operations))throw new Error("invalid");
+  if(!confirm("بازیابی، اطلاعات فعلی پروژه‌ها و عملیات را با اطلاعات فایل جایگزین می‌کند. ادامه می‌دهید؟"))return;
+  if(!saveArray(PROJECT_KEY,data.projects)||!saveArray(OPERATIONS_KEY,data.operations)||!saveArray("pupak401_recent_activity_v1",Array.isArray(data.activities)?data.activities:[]))throw new Error("save");
+  renderAll();showMessage("settingsMessage","نسخه پشتیبان بازیابی شد.");
+ }catch{showMessage("settingsMessage","فایل معتبر نیست یا بازیابی انجام نشد.",true)}
+ finally{event.target.value=""}
+});
+renderAll();
+})();
+</script>
+</body>
+</html>
