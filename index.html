@@ -1,0 +1,497 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173b32">
+  <title>پوپک ۴۰۱ | مدیریت پیمانکاری</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    :root {
+      --green: #173b32;
+      --green2: #2e6756;
+      --bg: #f3f5f4;
+      --border: #dce4df;
+      --muted: #68766f;
+    }
+
+    body {
+      margin: 0;
+      font-family: Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: #202923;
+    }
+
+    header {
+      background: var(--green);
+      color: white;
+      padding: 20px 5%;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .logo {
+      width: 48px;
+      height: 48px;
+      border: 2px solid white;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 29px;
+      font-weight: bold;
+    }
+
+    header h1 { font-size: 21px; margin: 0 0 6px; }
+    header p { font-size: 12px; margin: 0; color: #dce8e1; }
+
+    main {
+      max-width: 1100px;
+      width: 94%;
+      margin: 24px auto;
+    }
+
+    .heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    h2 { margin: 5px 0; font-size: 25px; }
+    h3 { margin: 0 0 8px; font-size: 17px; }
+    .muted { color: var(--muted); font-size: 12px; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .card, .panel {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .card { padding: 17px; }
+    .card span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card strong { font-size: 17px; }
+
+    .panel {
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .panel-heading { margin-bottom: 16px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13px;
+    }
+
+    input, select {
+      width: 100%;
+      min-height: 43px;
+      padding: 10px;
+      border: 1px solid #cbd6d0;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 14px;
+      background: white;
+    }
+
+    button {
+      border: 0;
+      border-radius: 7px;
+      background: var(--green);
+      color: white;
+      padding: 12px 17px;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    button:hover { background: var(--green2); }
+
+    button.delete {
+      background: #8a302b;
+      padding: 8px 10px;
+    }
+
+    .form-actions { align-self: end; }
+
+    .message {
+      font-size: 13px;
+      color: var(--green2);
+      min-height: 18px;
+      margin-bottom: 0;
+    }
+
+    .error { color: #a12d27; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+    }
+
+    th, td {
+      padding: 12px 10px;
+      text-align: right;
+      border-bottom: 1px solid #e7ece9;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    th { background: #f7f9f8; }
+
+    .status {
+      display: inline-block;
+      padding: 5px 8px;
+      border-radius: 5px;
+      background: #e4f2e8;
+      color: #23613c;
+    }
+
+    .status.paused { background: #fff1d6; color: #7a5815; }
+    .status.completed { background: #e8edf4; color: #3b536e; }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 22px;
+    }
+
+    .activity-list { padding-right: 22px; font-size: 13px; }
+    .activity-list li { margin-bottom: 10px; }
+
+    .notice {
+      background: #fff8e7;
+      border-right: 4px solid #c49a38;
+      border-radius: 6px;
+      padding: 13px;
+      font-size: 12px;
+      line-height: 2;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 22px;
+    }
+
+    @media (max-width: 650px) {
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-grid { grid-template-columns: 1fr; }
+      .card { padding: 13px; }
+      .card strong { font-size: 15px; }
+      .panel { padding: 13px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">پ</div>
+  <div>
+    <h1>پوپک ۴۰۱</h1>
+    <p>سامانه مدیریت پیمانکاری ساختمان</p>
+  </div>
+</header>
+
+<main>
+
+  <div class="heading">
+    <div>
+      <div class="muted">پنل مدیریت</div>
+      <h2>داشبورد</h2>
+    </div>
+    <span class="muted">نسخه اولیه</span>
+  </div>
+
+  <section class="cards">
+    <article class="card">
+      <span>موجودی صندوق</span>
+      <strong id="cash">— ریال</strong>
+    </article>
+
+    <article class="card">
+      <span>پروژه‌های فعال</span>
+      <strong id="activeCount">۰</strong>
+    </article>
+
+    <article class="card">
+      <span>بدهی‌ها</span>
+      <strong id="debts">— ریال</strong>
+    </article>
+
+    <article class="card">
+      <span>مطالبات</span>
+      <strong id="claims">— ریال</strong>
+    </article>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <h3>ثبت پروژه جدید</h3>
+      <div class="muted">مشخصات پروژه را وارد کنید.</div>
+    </div>
+
+    <form id="projectForm" class="form-grid">
+
+      <label>
+        کد پروژه
+        <input id="code" required maxlength="40"
+               placeholder="مثلاً P-001">
+      </label>
+
+      <label>
+        نام پروژه
+        <input id="name" required maxlength="120"
+               placeholder="نام پروژه">
+      </label>
+
+      <label>
+        شهر / محل اجرا
+        <input id="location" required maxlength="120"
+               placeholder="مثلاً میناب">
+      </label>
+
+      <label>
+        وضعیت پروژه
+        <select id="status">
+          <option value="active">فعال</option>
+          <option value="paused">متوقف</option>
+          <option value="completed">تکمیل‌شده</option>
+        </select>
+      </label>
+
+      <div class="form-actions">
+        <button type="submit">ثبت پروژه</button>
+      </div>
+
+    </form>
+
+    <p id="message" class="message" role="status"></p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <h3>فهرست پروژه‌ها</h3>
+      <div class="muted">پروژه‌های ثبت‌شده در این مرورگر</div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>کد پروژه</th>
+            <th>نام پروژه</th>
+            <th>محل اجرا</th>
+            <th>وضعیت</th>
+            <th>عملیات</th>
+          </tr>
+        </thead>
+        <tbody id="projectList"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3>عملیات اخیر</h3>
+    <ul id="activityList" class="activity-list">
+      <li>برنامه آماده استفاده آزمایشی است.</li>
+    </ul>
+  </section>
+
+  <div class="notice">
+    توجه: این نسخه اولیه است. اطلاعات پروژه‌ها فقط در حافظه
+    مرورگر همین دستگاه ذخیره می‌شوند. برای استفاده واقعی،
+    پایگاه داده ابری، ورود کاربران، سطح دسترسی و پشتیبان‌گیری
+    باید در مراحل بعدی پیاده‌سازی شوند.
+  </div>
+
+</main>
+
+<footer>پوپک ۴۰۱ | مدیریت پروژه‌های پیمانکاری</footer>
+
+<script>
+(() => {
+  "use strict";
+
+  const KEY = "pupak401_projects_v1";
+
+  const $ = id => document.getElementById(id);
+
+  const labels = {
+    active: "فعال",
+    paused: "متوقف",
+    completed: "تکمیل‌شده"
+  };
+
+  function readProjects() {
+    try {
+      const data = JSON.parse(localStorage.getItem(KEY) || "[]");
+      return Array.isArray(data) ? data : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveProjects(projects) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(projects));
+      return true;
+    } catch {
+      showMessage("ذخیره اطلاعات در مرورگر ناموفق بود.", true);
+      return false;
+    }
+  }
+
+  function numberFa(number) {
+    return new Intl.NumberFormat("fa-IR").format(number);
+  }
+
+  function showMessage(text, error = false) {
+    $("message").textContent = text;
+    $("message").classList.toggle("error", error);
+  }
+
+  function activity(text) {
+    const item = document.createElement("li");
+    item.textContent = text;
+    $("activityList").prepend(item);
+
+    while ($("activityList").children.length > 8) {
+      $("activityList").lastElementChild.remove();
+    }
+  }
+
+  function render() {
+    const projects = readProjects();
+    const tbody = $("projectList");
+    tbody.replaceChildren();
+
+    $("activeCount").textContent = numberFa(
+      projects.filter(p => p.status === "active").length
+    );
+
+    if (projects.length === 0) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 5;
+      td.className = "empty";
+      td.textContent = "هنوز پروژه‌ای ثبت نشده است.";
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+      return;
+    }
+
+    projects.forEach(project => {
+      const tr = document.createElement("tr");
+
+      [project.code, project.name, project.location].forEach(value => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        tr.appendChild(td);
+      });
+
+      const statusCell = document.createElement("td");
+      const badge = document.createElement("span");
+      badge.className = "status " +
+        (project.status === "active" ? "" : project.status);
+      badge.textContent = labels[project.status] || "نامشخص";
+      statusCell.appendChild(badge);
+      tr.appendChild(statusCell);
+
+      const actionCell = document.createElement("td");
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "delete";
+      deleteButton.textContent = "حذف";
+
+      deleteButton.addEventListener("click", () => {
+        if (!confirm("پروژه " + project.code + " حذف شود؟")) return;
+
+        const updated = readProjects().filter(p => p.id !== project.id);
+
+        if (saveProjects(updated)) {
+          activity("پروژه " + project.code + " حذف شد.");
+          render();
+        }
+      });
+
+      actionCell.appendChild(deleteButton);
+      tr.appendChild(actionCell);
+      tbody.appendChild(tr);
+    });
+  }
+
+  $("projectForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    const code = $("code").value.trim();
+    const name = $("name").value.trim();
+    const location = $("location").value.trim();
+    const status = $("status").value;
+
+    if (!code || !name || !location) {
+      showMessage("تمام مشخصات پروژه را وارد کنید.", true);
+      return;
+    }
+
+    const projects = readProjects();
+
+    if (projects.some(p =>
+      p.code.toLowerCase() === code.toLowerCase()
+    )) {
+      showMessage("این کد پروژه قبلاً ثبت شده است.", true);
+      return;
+    }
+
+    const project = {
+      id: Date.now().toString() + Math.random().toString(16).slice(2),
+      code,
+      name,
+      location,
+      status
+    };
+
+    if (!saveProjects([...projects, project])) return;
+
+    $("projectForm").reset();
+    showMessage("پروژه با موفقیت ثبت شد.");
+    activity("پروژه " + code + " در " + location + " ثبت شد.");
+    render();
+  });
+
+  render();
+})();
+</script>
+
+</body>
+</html>
