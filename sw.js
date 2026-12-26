@@ -20,6 +20,7 @@ const APP_FILES = [
   "./09-home.js",
   "./10-finance-fixes.js",
   "./11-estimate.js",
+  "./12-jalali-calendar.js",
   "./pwa.js"
 ];
 

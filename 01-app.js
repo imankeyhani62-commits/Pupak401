@@ -1,5 +1,5 @@
 const KEY="contractor_pwa_v1";
-const seed={
+const testSeed={
  projects:[
   {code:"P-001",name:"بازسازی ساختمان اداری",client:"شرکت نمونه آفتاب",location:"بندرعباس",contract:8500000000,budget:7000000000,progress:35,status:"فعال"},
   {code:"P-002",name:"ساخت دیوار محوطه",client:"کارفرمای نمونه جنوب",location:"میناب",contract:3200000000,budget:2700000000,progress:50,status:"فعال"}
@@ -32,6 +32,9 @@ const seed={
  purchasePayments:[],
  daily:[]
 };
+function emptyDatabase(){
+ return {projects:[],workers:[],labor:[],purchases:[],expenses:[],transactions:[],checks:[],laborPayments:[],purchasePayments:[],daily:[]};
+}
 let busy=false;
 const CLOUD_CONFIG_KEY="contractor_cloud_config_v1";
 let cloudSession=null;
@@ -87,17 +90,20 @@ function validateDatabase(value){
 }
 function load(){
  try{
-  const raw=localStorage.getItem(KEY);if(!raw)return cloneData(seed);
+  const raw=localStorage.getItem(KEY);if(!raw)return emptyDatabase();
   const saved=JSON.parse(raw);
   if(!saved||typeof saved!=="object"||Array.isArray(saved))throw new Error("ساختار داده ذخیره‌شده نامعتبر است");
   if(!Array.isArray(saved.purchasePayments))saved.purchasePayments=[];
   if(!Array.isArray(saved.daily))saved.daily=[];
+  if(JSON.stringify(saved)===JSON.stringify(testSeed)){
+   const clean=emptyDatabase();localStorage.setItem(KEY,JSON.stringify(clean));return clean;
+  }
   const error=validateDatabase(saved);if(error)throw new Error(error);
   return saved;
  }catch(e){
   try{const raw=localStorage.getItem(KEY);if(raw)localStorage.setItem(KEY+"_recovery_"+Date.now(),raw)}catch(_){saveBlocked=true}
   window.addEventListener("DOMContentLoaded",()=>alert("اطلاعات ذخیره‌شده قابل‌استفاده نیست. نسخه بازیابی اضطراری حفظ شده؛ قبل از ادامه، پشتیبان را بررسی کنید."),{once:true});
-  return cloneData(seed);
+  return emptyDatabase();
  }
 }
 function save(nextDb=db){
@@ -138,6 +144,7 @@ document.querySelectorAll(".nav").forEach(n=>n.onclick=()=>showScreen(n.dataset.
 function render(){
  renderDashboard();
  document.getElementById("projectsList").innerHTML=db.projects.map(projectHtml).join("")||empty("پروژه‌ای ثبت نشده");
+ document.querySelectorAll("#projectsList [data-delete-project]").forEach(button=>button.onclick=()=>deleteRecord("projects",button.dataset.deleteProject));
  document.getElementById("recentOps").innerHTML=[
   ...db.daily.map(x=>({t:"ثبت روزانه",d:x.desc,p:x.project})),
   ...db.purchases.map(x=>({t:"خرید",d:x.item,p:x.project})),
@@ -151,7 +158,7 @@ function empty(t){return `<div class="muted">${escapeHtml(t)}</div>`}
 function projectLabel(code){const p=db.projects.find(x=>x.code===code);return p?`${p.code} — ${p.location||"محل ثبت نشده"}`:code}
 function viewInvoiceImage(id){const x=db.purchases.find(p=>p.id===id);if(!x||!x.invoiceImage){alert("تصویر این فاکتور ذخیره نشده است.");return;}document.getElementById("modalTitle").textContent="تصویر فاکتور "+x.id;document.getElementById("dataForm").innerHTML=`<img src="${escapeHtml(x.invoiceImage)}" alt="تصویر فاکتور" style="display:block;max-width:100%;max-height:70vh;margin:12px auto;border-radius:10px"><div class="form-actions"><button type="button" onclick="closeModal()">بستن</button></div>`;document.getElementById("dataForm").onsubmit=e=>e.preventDefault();document.getElementById("modal").classList.remove("hidden")}
 function openAttachment(kind,id){let x,field;if(kind==="فاکتور"){x=db.purchases.find(p=>p.id===id);field="invoiceImage";}else{x=db.transactions.find(t=>t.id===id);field="receiptFile";}if(!x||!x[field]){alert("فایل پیوست پیدا نشد.");return;}const data=x[field],type=x[field+"Type"]||"image/jpeg",name=x[field+"Name"]||(`${kind}-${id}`+(type==="application/pdf"?".pdf":".jpg"));document.getElementById("modalTitle").textContent=kind+" "+id;const preview=type==="application/pdf"?`<p>فایل PDF رسید آماده است.</p>`:`<img src="${data}" alt="پیوست" style="display:block;max-width:100%;max-height:65vh;margin:12px auto;border-radius:10px">`;document.getElementById("dataForm").innerHTML=`${preview}<div class="form-actions"><a class="primary" style="text-decoration:none;display:inline-block" href="${data}" download="${escapeHtml(name)}">دریافت فایل</a><button type="button" onclick="closeModal()">بستن</button></div>`;document.getElementById("dataForm").onsubmit=e=>e.preventDefault();document.getElementById("modal").classList.remove("hidden");}
-function projectHtml(p){return `<div class="project"><h3>${escapeHtml(p.name)}</h3><div class="meta">${escapeHtml(p.code)} · ${escapeHtml(p.location)} · ${escapeHtml(p.status)}</div><div class="progress"><i style="width:${Math.max(0,Math.min(100,Number(p.progress)||0))}%"></i></div><div class="row"><span>قرارداد</span><strong>${money(p.contract)}</strong></div><div class="row"><span>پیشرفت</span><strong>${Math.max(0,Math.min(100,Number(p.progress)||0))}%</strong></div></div>`}
+function projectHtml(p){return `<div class="project"><div class="row"><h3>${escapeHtml(p.name)}</h3><button type="button" class="danger" data-delete-project="${escapeHtml(p.code)}">حذف پروژه</button></div><div class="meta">${escapeHtml(p.code)} · ${escapeHtml(p.location)} · ${escapeHtml(p.status)}</div><div class="progress"><i style="width:${Math.max(0,Math.min(100,Number(p.progress)||0))}%"></i></div><div class="row"><span>قرارداد</span><strong>${money(p.contract)}</strong></div><div class="row"><span>پیشرفت</span><strong>${Math.max(0,Math.min(100,Number(p.progress)||0))}%</strong></div></div>`}
 
 function auditHistoricalPayments(){
  const rows=[];
@@ -198,7 +205,8 @@ function removeFrom(next,key,id){
  return "";
 }
 function deleteRecord(key,id){
- if(!confirm(`رکورد ${id} و سندهای وابسته به آن حذف شود؟ این کار برگشت‌پذیر نیست.`))return;
+ const message=key==="projects"?`پروژه ${id} حذف شود؟ اگر رکورد وابسته داشته باشد، حذف انجام نمی‌شود؛ ابتدا آن رکوردها را جداگانه حذف کنید.`:`رکورد ${id} و سندهای وابسته به آن حذف شود؟ این کار برگشت‌پذیر نیست.`;
+ if(!confirm(message))return;
  const next=cloneData(db),error=removeFrom(next,key,id);
  if(error){alert(error);return;}
  if(!save(next))return;db=next;render();
@@ -245,7 +253,7 @@ function exportReportExcel(){const esc=v=>String(v??"").replace(/&/g,"&amp;").re
 function exportReportPDF(){const tables=reportRows().map(([name,heads,rows])=>`<section><h2>${name}</h2><table><thead><tr>${heads.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${escapeHtml(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></section>`).join("");const w=window.open("","_blank");if(!w){alert("مرورگر پنجره گزارش را مسدود کرد؛ اجازه بازشدن پنجره را بدهید و دوباره تلاش کنید.");return;}w.document.write(`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>گزارش Pupak 401</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:20px;color:#102b50}h1{font-size:20px}h2{font-size:16px;margin-top:24px}table{border-collapse:collapse;width:100%;font-size:10px}th,td{border:1px solid #aaa;padding:6px;text-align:right;overflow-wrap:anywhere}th{background:#e8eef7}section{break-inside:avoid}@page{size:A4 landscape;margin:12mm}@media print{button{display:none}}</style></head><body><h1>گزارش مدیریت پیمانکاری Pupak 401</h1><p>تاریخ خروجی: ${new Date().toLocaleString("fa-IR")}</p>${tables}<button onclick="window.print()">چاپ / ذخیره PDF</button><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);w.document.close();}
 function runTests(){
  const originalDb=db, rows=[];
- const testDb=cloneData(seed);testDb.labor=[];testDb.laborPayments=[];testDb.purchases=[];testDb.transactions=[];db=testDb;
+ const testDb=cloneData(testSeed);testDb.labor=[];testDb.laborPayments=[];testDb.purchases=[];testDb.transactions=[];db=testDb;
  const add=(name,actual,expected)=>rows.push({name,actual,expected,ok:Object.is(actual,expected)});
  try{
   const cases=[
@@ -260,16 +268,19 @@ function runTests(){
   add("جمع خالص فاکتور نمونه",purchaseTotal({qty:100,unitPrice:1200000,discount:2000000}),118000000);
   add("خالص دریافت دفتر نقدی",transactionNet({receive:300000000,pay:0}),300000000);
   const before=testDb.transactions.length;appendCashEntry(testDb,"P-001","آزمون پرداخت",70000000,"purchase","TEST-1");add("ثبت سند نقدی مرتبط",testDb.transactions.length,before+1);add("مبلغ سند نقدی",testDb.transactions.at(-1).pay,70000000);
-  const valid=cloneData(seed);add("اعتبارسنجی داده نمونه",validateDatabase(valid),"");
-  const bad=cloneData(seed);bad.projects.push(cloneData(bad.projects[0]));add("رد کد تکراری پروژه",Boolean(validateDatabase(bad)),true);
-  const badTx=cloneData(seed);badTx.transactions.push({id:"TX-TEST",project:"P-001",type:"نامعتبر",receive:100,pay:100});add("رد تراکنش دوطرفه",Boolean(validateDatabase(badTx)),true);
-  const badDiscount=cloneData(seed);badDiscount.purchases[0].discount=999999999;add("رد تخفیف بیش از مبلغ فاکتور",Boolean(validateDatabase(badDiscount)),true);
+  const valid=cloneData(testSeed);add("اعتبارسنجی داده آزمون",validateDatabase(valid),"");
+  add("شروع برنامه بدون پروژه نمونه",emptyDatabase().projects.length,0);
+  const projectWithRecords=cloneData(testSeed);add("جلوگیری از حذف پروژه دارای رکورد",Boolean(removeFrom(projectWithRecords,"projects","P-001")),true);
+  const standaloneProject=emptyDatabase();standaloneProject.projects.push({code:"P-TEST",name:"پروژه آزمون"});add("حذف پروژه بدون رکورد وابسته",removeFrom(standaloneProject,"projects","P-TEST"),"");add("تأیید حذف پروژه مستقل",standaloneProject.projects.length,0);
+  const bad=cloneData(testSeed);bad.projects.push(cloneData(bad.projects[0]));add("رد کد تکراری پروژه",Boolean(validateDatabase(bad)),true);
+  const badTx=cloneData(testSeed);badTx.transactions.push({id:"TX-TEST",project:"P-001",type:"نامعتبر",receive:100,pay:100});add("رد تراکنش دوطرفه",Boolean(validateDatabase(badTx)),true);
+  const badDiscount=cloneData(testSeed);badDiscount.purchases[0].discount=999999999;add("رد تخفیف بیش از مبلغ فاکتور",Boolean(validateDatabase(badDiscount)),true);
   const invoice={id:"INV-T",project:"P-001",qty:10,unitPrice:1000000,discount:0,paid:2000000};testDb.purchases=[invoice];testDb.purchasePayments=[];testDb.transactions=[];add("مانده فاکتور پس از پیش‌پرداخت",purchaseBalance(invoice),8000000);testDb.purchasePayments.push({id:"PP-T1",purchaseId:"INV-T",amount:3000000});add("مانده پس از پرداخت مرحله اول",purchaseBalance(invoice),5000000);testDb.purchasePayments.push({id:"PP-T2",purchaseId:"INV-T",amount:5000000});add("تسویه کامل فاکتور",purchaseBalance(invoice),0);appendCashEntry(testDb,"P-001","پرداخت فروشنده","3000000","purchasePayment","PP-T1");add("پیوند پرداخت فروشنده به دفتر نقدی",testDb.transactions[0].sourceId,"PP-T1");add("مبلغ پرداخت فروشنده در دفتر نقدی",testDb.transactions[0].pay,3000000);add("تشخیص تلاش برای پرداخت بیش از مانده",3000000>purchaseBalance(invoice),true);
-  const overpaid=cloneData(seed);overpaid.purchasePayments=[{id:"PP-OVER",purchaseId:"INV-001",amount:9999999999}];add("رد پشتیبان با پرداخت مرحله‌ای بیش از مبلغ فاکتور",Boolean(validateDatabase(overpaid)),true);
-  const laborOverpaid=cloneData(seed);laborOverpaid.labor=[{id:"L-OVER",project:"P-001",worker:"W-001",wageType:"متری",unit:10,rate:100000,advance:0,paid:0}];laborOverpaid.laborPayments=[{id:"LP-OVER",laborId:"L-OVER",amount:1000001}];add("رد پشتیبان با اضافه‌پرداخت دستمزد نیرو",Boolean(validateDatabase(laborOverpaid)),true);
-  const badExpense=cloneData(seed);badExpense.expenses.push({id:"C-ZERO",project:"P-001",amount:0,allocation:100});add("رد هزینه با مبلغ صفر",Boolean(validateDatabase(badExpense)),true);
-  const badInvoice=cloneData(seed);badInvoice.purchases.push({id:"INV-ZERO",project:"P-001",qty:0,unitPrice:100,discount:0,paid:0});add("رد فاکتور با مقدار صفر",Boolean(validateDatabase(badInvoice)),true);
-  const migrated=cloneData(seed);delete migrated.purchasePayments;add("مهاجرت داده قدیمی بدون آرایه پرداخت فروشنده",Array.isArray((()=>{if(!Array.isArray(migrated.purchasePayments))migrated.purchasePayments=[];return migrated.purchasePayments})()),true);add("اعتبارسنجی ساختار پس از مهاجرت",validateDatabase(migrated),"");
+  const overpaid=cloneData(testSeed);overpaid.purchasePayments=[{id:"PP-OVER",purchaseId:"INV-001",amount:9999999999}];add("رد پشتیبان با پرداخت مرحله‌ای بیش از مبلغ فاکتور",Boolean(validateDatabase(overpaid)),true);
+  const laborOverpaid=cloneData(testSeed);laborOverpaid.labor=[{id:"L-OVER",project:"P-001",worker:"W-001",wageType:"متری",unit:10,rate:100000,advance:0,paid:0}];laborOverpaid.laborPayments=[{id:"LP-OVER",laborId:"L-OVER",amount:1000001}];add("رد پشتیبان با اضافه‌پرداخت دستمزد نیرو",Boolean(validateDatabase(laborOverpaid)),true);
+  const badExpense=cloneData(testSeed);badExpense.expenses.push({id:"C-ZERO",project:"P-001",amount:0,allocation:100});add("رد هزینه با مبلغ صفر",Boolean(validateDatabase(badExpense)),true);
+  const badInvoice=cloneData(testSeed);badInvoice.purchases.push({id:"INV-ZERO",project:"P-001",qty:0,unitPrice:100,discount:0,paid:0});add("رد فاکتور با مقدار صفر",Boolean(validateDatabase(badInvoice)),true);
+  const migrated=cloneData(testSeed);delete migrated.purchasePayments;add("مهاجرت داده قدیمی بدون آرایه پرداخت فروشنده",Array.isArray((()=>{if(!Array.isArray(migrated.purchasePayments))migrated.purchasePayments=[];return migrated.purchasePayments})()),true);add("اعتبارسنجی ساختار پس از مهاجرت",validateDatabase(migrated),"");
  }catch(e){rows.push({name:"اجرای آزمون‌ها",actual:String(e),expected:"بدون خطا",ok:false});}
  finally{db=originalDb;}
  const html=rows.map(x=>`<div class="row"><div>${escapeHtml(x.name)}<br><small>نتیجه: ${escapeHtml(String(x.actual))} · انتظار: ${escapeHtml(String(x.expected))}</small></div><strong>${x.ok?"قبول":"خطا"}</strong></div>`).join("");
@@ -460,7 +471,7 @@ function guardLocalData(incoming){
  if(!confirm("داده این دستگاه با داده ابری فرق دارد. داده ابری جایگزین شود؟ نسخه فعلی دستگاه نگه داشته می‌شود."))throw new Error("جایگزینی لغو شد؛ داده این دستگاه دست‌نخورده ماند.");
  try{localStorage.setItem(KEY+"_before_sync_"+Date.now(),raw)}catch(_){throw new Error("حافظه برای نگه‌داشتن نسخه فعلی کافی نیست؛ چیزی جایگزین نشد.")}
 }
-async function cloudSyncNow(){if(!cloudSession){cloudMessage("برای همگام‌سازی ابتدا وارد حساب شوید.",true);return}const c=cloudConfig();try{const r=await fetch(c.url+"/rest/v1/rpc/get_app_state",{method:"POST",headers:cloudHeaders(),body:"{}"});const remote=await r.json();if(!r.ok)throw new Error(JSON.stringify(remote));if(remote&&typeof remote==="object"&&!Array.isArray(remote)){if(cloudRole==="worker"||cloudRole==="viewer"){const err=validateDatabase({...cloneData(seed),...remote});if(err)throw new Error("داده مشاهده‌ای ساختار مورد انتظار را ندارد: "+err);guardLocalData({...cloneData(seed),...remote});db={...cloneData(seed),...remote};}else{const er=validateDatabase(remote);if(er)throw new Error("داده ابری نامعتبر: "+er);guardLocalData(remote);db=remote;}localStorage.setItem(KEY,JSON.stringify(db));const v=await fetch(c.url+"/rest/v1/app_state?select=version,organization_id",{headers:cloudHeaders()});const rows=await v.json();cloudVersion=rows?.[0]?.version??0;cloudDirty=false;render();cloudMessage("داده‌ها از فضای ابری دریافت شد؛ نسخه "+cloudVersion)}else{if(cloudRole==="owner"||cloudRole==="accountant"){const v=await fetch(c.url+"/rest/v1/app_state?select=version,organization_id",{headers:cloudHeaders()});const rows=await v.json();cloudVersion=rows?.[0]?.version??0;cloudDirty=true;await cloudPushState()}else cloudMessage("برای این سازمان هنوز داده ابری ثبت نشده است.",true)}}catch(e){cloudMessage("همگام‌سازی ناموفق: "+e.message,true)}}
+async function cloudSyncNow(){if(!cloudSession){cloudMessage("برای همگام‌سازی ابتدا وارد حساب شوید.",true);return}const c=cloudConfig();try{const r=await fetch(c.url+"/rest/v1/rpc/get_app_state",{method:"POST",headers:cloudHeaders(),body:"{}"});const remote=await r.json();if(!r.ok)throw new Error(JSON.stringify(remote));if(remote&&typeof remote==="object"&&!Array.isArray(remote)){if(cloudRole==="worker"||cloudRole==="viewer"){const err=validateDatabase({...emptyDatabase(),...remote});if(err)throw new Error("داده مشاهده‌ای ساختار مورد انتظار را ندارد: "+err);guardLocalData({...emptyDatabase(),...remote});db={...emptyDatabase(),...remote};}else{const er=validateDatabase(remote);if(er)throw new Error("داده ابری نامعتبر: "+er);guardLocalData(remote);db=remote;}localStorage.setItem(KEY,JSON.stringify(db));const v=await fetch(c.url+"/rest/v1/app_state?select=version,organization_id",{headers:cloudHeaders()});const rows=await v.json();cloudVersion=rows?.[0]?.version??0;cloudDirty=false;render();cloudMessage("داده‌ها از فضای ابری دریافت شد؛ نسخه "+cloudVersion)}else{if(cloudRole==="owner"||cloudRole==="accountant"){const v=await fetch(c.url+"/rest/v1/app_state?select=version,organization_id",{headers:cloudHeaders()});const rows=await v.json();cloudVersion=rows?.[0]?.version??0;cloudDirty=true;await cloudPushState()}else cloudMessage("برای این سازمان هنوز داده ابری ثبت نشده است.",true)}}catch(e){cloudMessage("همگام‌سازی ناموفق: "+e.message,true)}}
 async function cloudPushState(){if(!cloudSession||!['owner','accountant'].includes(cloudRole)){cloudMessage("این نقش اجازه ارسال تغییرات را ندارد.",true);return}const c=cloudConfig();try{const r=await fetch(c.url+"/rest/v1/rpc/save_app_state",{method:"POST",headers:cloudHeaders(),body:JSON.stringify({p_expected_version:cloudVersion??0,p_state:db})});const result=await r.json();if(!r.ok)throw new Error(JSON.stringify(result));cloudVersion=Number(result);cloudDirty=false;cloudMessage("همگام‌سازی موفق؛ نسخه "+cloudVersion);const status=document.getElementById("syncState");if(status)status.textContent="● همگام با ابر"}catch(e){cloudMessage("ارسال انجام نشد؛ احتمالاً نسخه داده تغییر کرده است. ابتدا دریافت و تطبیق کنید: "+e.message,true)}}
 async function cloudLogout(){cloudSession=null;sessionStorage.removeItem("contractor_cloud_session");cloudRole="local";cloudMode="local";cloudVersion=null;document.getElementById("cloudUserStatus").textContent="از حساب ابری خارج شدید.";cloudMessage("حالت محلی فعال است.");}
 function useLocalMode(){cloudMode="local";cloudRole="local";document.getElementById("cloudGate").style.display="none";}
